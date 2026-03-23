@@ -8,6 +8,13 @@ import {
   TSortClause
 } from '@forestadmin/agent';
 
+export type _migrationsCustomizer = CollectionCustomizer<Schema, '_migrations'>;
+export type _migrationsRecord = TPartialRow<Schema, '_migrations'>;
+export type _migrationsConditionTree = TConditionTree<Schema, '_migrations'>;
+export type _migrationsFilter = TPaginatedFilter<Schema, '_migrations'>;
+export type _migrationsSortClause = TSortClause<Schema, '_migrations'>;
+export type _migrationsAggregation = TAggregation<Schema, '_migrations'>;
+
 export type EcommerceCustomersCustomizer = CollectionCustomizer<Schema, 'ecommerce_customers'>;
 export type EcommerceCustomersRecord = TPartialRow<Schema, 'ecommerce_customers'>;
 export type EcommerceCustomersConditionTree = TConditionTree<Schema, 'ecommerce_customers'>;
@@ -59,6 +66,14 @@ export type PgStatStatementsInfoAggregation = TAggregation<Schema, 'pg_stat_stat
 
 
 export type Schema = {
+  '_migrations': {
+    plain: {
+      'applied_at': string;
+      'name': string;
+    };
+    nested: {};
+    flat: {};
+  };
   'ecommerce_customers': {
     plain: {
       'company_name': string;
@@ -68,7 +83,8 @@ export type Schema = {
       'email': string | null;
       'hubspot_owner': string | null;
       'id': number;
-      'segment': string | null;
+      'risk_flag': 'Delinquent buyer' | 'Frequent returns' | 'Good' | 'Plaintive';
+      'segment': 'enterprise' | 'key_account' | 'smb' | null;
     };
     nested: {};
     flat: {};
@@ -91,16 +107,16 @@ export type Schema = {
       'order:gift_message': string | null;
       'order:id': number;
       'order:shipping_address': string | null;
-      'order:status': string | null;
+      'order:status': 'approval escalation' | 'cancelled' | 'delivered' | 'pending' | 'shipped' | null;
       'order:total_amount': number | null;
-      'product:category': string | null;
+      'product:category': 'gourmet' | 'lifestyle' | 'office' | 'wellness' | null;
       'product:id': number;
       'product:image_url': string | null;
       'product:is_active': boolean | null;
       'product:name': string;
       'product:provider_name': string | null;
       'product:retail_price': number | null;
-      'product:season': string | null;
+      'product:season': 'permanent' | 'winter' | null;
       'product:sku': string | null;
       'product:stock_level': number | null;
       'product:wholesale_price': number | null;
@@ -111,7 +127,8 @@ export type Schema = {
       'order:customer:email': string | null;
       'order:customer:hubspot_owner': string | null;
       'order:customer:id': number;
-      'order:customer:segment': string | null;
+      'order:customer:risk_flag': 'Delinquent buyer' | 'Frequent returns' | 'Good' | 'Plaintive';
+      'order:customer:segment': 'enterprise' | 'key_account' | 'smb' | null;
     };
   };
   'ecommerce_orders': {
@@ -121,7 +138,7 @@ export type Schema = {
       'gift_message': string | null;
       'id': number;
       'shipping_address': string | null;
-      'status': string | null;
+      'status': 'approval escalation' | 'cancelled' | 'delivered' | 'pending' | 'shipped' | null;
       'total_amount': number | null;
     };
     nested: {
@@ -135,19 +152,20 @@ export type Schema = {
       'customer:email': string | null;
       'customer:hubspot_owner': string | null;
       'customer:id': number;
-      'customer:segment': string | null;
+      'customer:risk_flag': 'Delinquent buyer' | 'Frequent returns' | 'Good' | 'Plaintive';
+      'customer:segment': 'enterprise' | 'key_account' | 'smb' | null;
     };
   };
   'ecommerce_products': {
     plain: {
-      'category': string | null;
+      'category': 'gourmet' | 'lifestyle' | 'office' | 'wellness' | null;
       'id': number;
       'image_url': string | null;
       'is_active': boolean | null;
       'name': string;
       'provider_name': string | null;
       'retail_price': number | null;
-      'season': string | null;
+      'season': 'permanent' | 'winter' | null;
       'sku': string | null;
       'stock_level': number | null;
       'wholesale_price': number | null;
@@ -158,12 +176,12 @@ export type Schema = {
   'ecommerce_support_tickets': {
     plain: {
       'assigned_to': string | null;
-      'category': string | null;
+      'category': 'billing' | 'customization' | 'logistics' | 'product_quality' | 'sales' | null;
       'customer_id': number | null;
       'id': number;
       'last_update': string | null;
-      'priority': string | null;
-      'status': string | null;
+      'priority': 'high' | 'low' | 'medium' | 'urgent' | null;
+      'status': 'closed' | 'in_progress' | 'open' | 'pending_customer' | 'resolved' | null;
       'subject': string | null;
     };
     nested: {
@@ -177,7 +195,8 @@ export type Schema = {
       'customer:email': string | null;
       'customer:hubspot_owner': string | null;
       'customer:id': number;
-      'customer:segment': string | null;
+      'customer:risk_flag': 'Delinquent buyer' | 'Frequent returns' | 'Good' | 'Plaintive';
+      'customer:segment': 'enterprise' | 'key_account' | 'smb' | null;
     };
   };
   'pg_stat_statements': {

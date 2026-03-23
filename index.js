@@ -22,12 +22,83 @@ const agent = createAgent({
 // Connect your datasources
 // All options are documented at https://docs.forestadmin.com/developer-guide-agents-nodejs/data-sources/connection
 agent.addDataSource(
-  createSqlDataSource({
-    uri: process.env.DATABASE_URI || process.env.DATABASE_URL,
-    schema: process.env.DATABASE_SCHEMA,
-    sslMode: process.env.DATABASE_SSL_MODE,
-  }),
+  createSqlDataSource(
+    {
+      uri: process.env.DATABASE_URI || process.env.DATABASE_URL,
+      schema: process.env.DATABASE_SCHEMA,
+      sslMode: process.env.DATABASE_SSL_MODE,
+    },
+    { liveQueryConnections: 'main_database' },
+  ),
 );
+
+// Add the missing HasMany relationship: Orders → Order Items
+agent.customizeCollection('ecommerce_orders', collection => {
+  collection.addOneToManyRelation('order_items', 'ecommerce_order_items', {
+    originKey: 'order_id',
+  });
+
+  collection.addAction('Create support ticket', {
+    scope: 'Single',
+    form: [
+      {
+        label: 'Subject',
+        type: 'String',
+        isRequired: true,
+      },
+      {
+        label: 'Category',
+        type: 'Enum',
+        enumValues: ['billing', 'customization', 'logistics', 'product_quality', 'sales'],
+        isRequired: true,
+      },
+      {
+        label: 'Priority',
+        type: 'Enum',
+        enumValues: ['low', 'medium', 'high', 'urgent'],
+        isRequired: true,
+      },
+      {
+        label: 'Status',
+        type: 'Enum',
+        enumValues: ['open', 'in_progress', 'pending_customer', 'resolved', 'closed'],
+        defaultValue: 'open',
+        isRequired: true,
+      },
+      {
+        label: 'Assigned to',
+        type: 'String',
+      },
+    ],
+    execute: async (context, resultBuilder) => {
+      const order = await context.getRecord(['customer_id']);
+      await context.dataSource.getCollection('ecommerce_support_tickets').create(context, [
+        {
+          customer_id:  order.customer_id,
+          subject:      context.formValues['Subject'],
+          category:     context.formValues['Category'],
+          priority:     context.formValues['Priority'],
+          status:       context.formValues['Status'],
+          assigned_to:  context.formValues['Assigned to'] || null,
+          last_update:  new Date().toISOString(),
+        },
+      ]);
+      return resultBuilder.success('Support ticket created.');
+    },
+  });
+
+  collection.addAction('Refund full order', {
+    scope: 'Single',
+    execute: async (context, resultBuilder) => {
+      const [id] = await context.getRecordIds();
+      await context.collection.update(
+        { conditionTree: { field: 'id', operator: 'Equal', value: id } },
+        { status: 'cancelled' },
+      );
+      return resultBuilder.success('Order has been cancelled.');
+    },
+  });
+});
 
 // Add customizations here.
 // For instance, you can code custom actions, charts, create new fields or relationships, load plugins.
